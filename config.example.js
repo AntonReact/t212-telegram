@@ -16,6 +16,10 @@ module.exports = {
     parseMode: "HTML"
   },
 
+  openai: {
+    apiKey: "<YOUR_OPENAI_API_KEY>"
+  },
+
   storage: {
     baseDir: "./data"
   },

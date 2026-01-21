@@ -3,6 +3,7 @@ const cron = require("node-cron");
 const { DateTime } = require("luxon");
 
 const config = require("./config");
+const { getAdvice } = require("./lib/openai");
 
 const { createTrading212Client } = require("./lib/trading212");
 const { createCsvStore } = require("./lib/csvStore");
@@ -42,14 +43,14 @@ async function main() {
     const current = await getCurrentSnapshot({
       csvStore,
       dtNow: now,
-      fetchPositions: trading.fetchPositions
+      fetchPositions: trading.fetchPositions,
     });
 
     const periodStart = startOfPeriod(now, period);
     const baseline = findBaselineSnapshot({
       csvStore,
       periodStart,
-      today: now
+      today: now,
     });
 
     const titleMap = { daily: "Today", weekly: "Week", monthly: "Month", year: "Year" };
@@ -58,7 +59,7 @@ async function main() {
     return composePerformanceMessageHTML({
       title,
       baselineSnap: baseline?.snap ?? null,
-      currentSnap: current.snap
+      currentSnap: current.snap,
     });
   }
 
@@ -72,7 +73,7 @@ async function main() {
         console.error("start snapshot cron error:", e?.message || e);
       }
     },
-    { timezone: tz }
+    { timezone: tz },
   );
 
   cron.schedule(
@@ -88,7 +89,7 @@ async function main() {
         console.error("end snapshot/report cron error:", e?.message || e);
       }
     },
-    { timezone: tz }
+    { timezone: tz },
   );
 
   // ---- Telegram commands ----
@@ -96,7 +97,10 @@ async function main() {
     try {
       const userId = msg?.from?.id;
       const chatId = msg?.chat?.id;
-      const text = String(msg?.text || "").trim().toLowerCase().slice(1); // remove leading '/'
+      const text = String(msg?.text || "")
+        .trim()
+        .toLowerCase()
+        .slice(1); // remove leading '/'
 
       if (!chatId) return;
 
@@ -117,12 +121,26 @@ async function main() {
         return;
       }
 
+      if (text === "advice") {
+        const currentPositions = await trading.fetchPositions();
+        const tickers = currentPositions.map((p) => {
+          const name = p.instrument?.name || "";
+          const ticker = p.instrument?.ticker || "";
+          return `${name} (Ticker: ${ticker}; ISIN: ${p.instrument?.isin || ""})`;
+        });
+        const advice = await getAdvice(tickers);
+        if (advice) {
+          await bot.sendMessage(chatId, `<b>GPT:</b>\n\n${advice}`, { parse_mode: config.telegram.parseMode });
+        }
+        return;
+      }
+
       const map = {
         today: "daily",
         day: "daily",
         week: "weekly",
         month: "monthly",
-        year: "year"
+        year: "year",
       };
 
       const period = map[text];
