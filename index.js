@@ -121,14 +121,26 @@ async function main() {
         return;
       }
 
-      if (text === "advice") {
+      if (text.startsWith("gpt " || text === "gpt")) {
         const currentPositions = await trading.fetchPositions();
+        const gptCommand = text.replace("gpt ", "") || '';
+        const portfolioValue = currentPositions.reduce((acc, c) => {
+          const value = Number(p?.walletImpact?.currentValue || 0);
+          return acc + value;
+        }, 0)
         const tickers = currentPositions.map((p) => {
           const name = p.instrument?.name || "";
           const ticker = p.instrument?.ticker || "";
-          return `${name} (Ticker: ${ticker}; ISIN: ${p.instrument?.isin || ""})`;
+          const value = Number(p?.walletImpact?.currentValue || 0);
+          const part = portfolioValue && value ? ((value / portfolioValue * 100).toFixed()) : 0;
+          let tickerLabel = [
+            `Ticker: ${ticker}`,
+            `ISIN: ${p.instrument?.isin || ""}`,
+            part && `Portfolio share: ${part}%`,
+          ]
+          return `${name} (${tickerLabel.join('; ')})`;
         });
-        const advice = await getAdvice(tickers);
+        const advice = await getAdvice(tickers, gptCommand);
         if (advice) {
           await bot.sendMessage(chatId, `<b>GPT:</b>\n\n${advice}`, { parse_mode: config.telegram.parseMode });
         }
