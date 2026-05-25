@@ -1,38 +1,31 @@
-module.exports = {
-  timezone: "Europe/Sofia",
+// Copy to config.js and fill in real values, or export them via env.
+// Generate APP_ENCRYPTION_KEY: `node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"`
 
-  trading212: {
-    baseUrl: "https://live.trading212.com",
-    "apiKey": "<YOUR_API_KEY>",
-    "apiSecret": "<YOUR_API_SECRET>",
-    positionsPath: "/api/v0/equity/positions",
-    timeoutMs: 15000
+module.exports = {
+  encryptionKey: process.env.APP_ENCRYPTION_KEY,
+
+  postgres: {
+    host: process.env.PGHOST || "localhost",
+    port: Number(process.env.PGPORT || 5432),
+    user: process.env.PGUSER || "t212",
+    password: process.env.PGPASSWORD || "t212",
+    database: process.env.PGDATABASE || "t212",
+    max: 10,
   },
 
   telegram: {
-    "botToken": "<YOUR_BOT_TOKEN>",
-    "chatId": "<YOUR_CHAT_ID>",
-    "allowedUserId": "<YOUR_USER_ID>",
-    parseMode: "HTML"
+    botToken: process.env.TELEGRAM_BOT_TOKEN,
+    parseMode: "HTML",
   },
 
-  openai: {
-    apiKey: "<YOUR_OPENAI_API_KEY>"
+  trading212: {
+    baseUrl: process.env.T212_BASE_URL || "https://live.trading212.com",
+    timeoutMs: 15000,
   },
 
-  storage: {
-    baseDir: "./data"
+  fx: {
+    // exchangerate.host works without a key on most plans;
+    // set FX_API_KEY if your account requires one.
+    apiKey: process.env.FX_API_KEY || null,
   },
-
-  cron: {
-    // Start snapshot at 00:00 local time
-    startSnapshot: "0 0 * * *",
-
-    // End snapshot at 18:31 local time
-    endSnapshot: "31 18 * * *"
-  },
-
-  server: {
-    port: 8080
-  }
 };
