@@ -6,7 +6,10 @@
   "scripts": {
     "start": "node index.js",
     "dev": "nodemon index.js",
-    "migrate": "node scripts/migrate.js"
+    "migrate": "node scripts/migrate.js",
+    "sql:open": "docker compose exec postgres psql -U t212 -d t212",
+    "sql:start": "docker compose up postgres -d",
+    "sql:down": "docker compose down postgres"
   },
   "author": "",
   "license": "ISC",
