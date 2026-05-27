@@ -5,8 +5,8 @@ CREATE TABLE IF NOT EXISTS users (
   name             TEXT,
   t212_token_enc   BYTEA NOT NULL,
   base_currency    CHAR(3) NOT NULL DEFAULT 'EUR',
-  fetch_time       TIME NOT NULL DEFAULT '23:30',
-  notify_time      TIME NOT NULL DEFAULT '08:00',
+  fetch_time       TIME NOT NULL DEFAULT '17:00',
+  notify_time      TIME NOT NULL DEFAULT '17:00',
   notify_mode      TEXT NOT NULL DEFAULT 'daily'
                    CHECK (notify_mode IN ('daily','weekly','monthly','stopped')),
   fetch_enabled    BOOLEAN NOT NULL DEFAULT true,
