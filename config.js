@@ -24,6 +24,15 @@ module.exports = {
     timeoutMs: 15000,
   },
 
+  // Global fetch schedule (UTC). Applies to every user.
+  // The bot will fetch each user's portfolio every `frequencyMinutes` within
+  // the window [start, end], inclusive of start.
+  fetchSchedule: {
+    frequencyMinutes: Number(process.env.FETCH_FREQUENCY_MINUTES || 60),
+    start: process.env.FETCH_WINDOW_START || "00:00",
+    end: process.env.FETCH_WINDOW_END || "21:00",
+  },
+
   fx: {
     apiKey: process.env.FX_API_KEY || null,
   },

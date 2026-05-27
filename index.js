@@ -21,7 +21,11 @@ async function main() {
 
   telegram.attachDeps({ trading212, fx, portfolio });
 
-  const scheduler = new Scheduler({ portfolio, telegram });
+  const scheduler = new Scheduler({
+    portfolio,
+    telegram,
+    schedule: config.fetchSchedule,
+  });
 
   telegram.start();
   scheduler.start();
