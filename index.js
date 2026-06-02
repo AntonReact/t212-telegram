@@ -5,6 +5,7 @@ const db = require("./lib/db");
 const crypto = require("./lib/crypto");
 const { Trading212Client } = require("./lib/trading212");
 const { FxService } = require("./lib/fx");
+const { MarketsService } = require("./lib/markets");
 const { PortfolioService } = require("./lib/portfolio");
 const { Scheduler } = require("./lib/scheduler");
 const { TelegramService } = require("./lib/telegram");
@@ -16,14 +17,16 @@ async function main() {
 
   const trading212 = new Trading212Client(config.trading212);
   const fx = new FxService(config.fx || {});
+  const markets = new MarketsService({ trading212 });
   const portfolio = new PortfolioService({ trading212, fx });
   const telegram = new TelegramService(config.telegram);
 
-  telegram.attachDeps({ trading212, fx, portfolio });
+  telegram.attachDeps({ trading212, fx, portfolio, markets });
 
   const scheduler = new Scheduler({
     portfolio,
     telegram,
+    markets,
     schedule: config.fetchSchedule,
   });
 
