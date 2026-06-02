@@ -9,6 +9,7 @@ const { MarketsService } = require("./lib/markets");
 const { PortfolioService } = require("./lib/portfolio");
 const { Scheduler } = require("./lib/scheduler");
 const { TelegramService } = require("./lib/telegram");
+const { ApiGuideService } = require("./lib/apiGuide");
 
 async function main() {
   crypto.init(config.encryptionKey);
@@ -21,7 +22,8 @@ async function main() {
   const portfolio = new PortfolioService({ trading212, fx });
   const telegram = new TelegramService(config.telegram);
 
-  telegram.attachDeps({ trading212, fx, portfolio, markets });
+  const apiGuide = new ApiGuideService({ telegram });
+  telegram.attachDeps({ trading212, fx, portfolio, markets, apiGuide });
 
   const scheduler = new Scheduler({
     portfolio,
