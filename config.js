@@ -19,6 +19,12 @@ module.exports = {
     parseMode: "HTML",
   },
 
+  admin: {
+    telegramId: process.env.ADMIN_TELEGRAM_ID
+      ? Number(process.env.ADMIN_TELEGRAM_ID)
+      : null,
+  },
+
   trading212: {
     baseUrl: process.env.T212_BASE_URL || "https://live.trading212.com",
     timeoutMs: 15000,
